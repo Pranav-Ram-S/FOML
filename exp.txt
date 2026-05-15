@@ -1,0 +1,253 @@
+#1
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris
+
+iris = load_iris(as_frame=True)
+df = iris.frame
+df['species'] = df['target'].map(
+    {0:'Setosa',1:'Versicolor',2:'Virginica'}
+)
+
+# Univariate
+plt.scatter(df['sepal length (cm)'], [0]*len(df))
+plt.xlabel("Sepal Length")
+plt.show()
+
+# Bivariate
+sns.scatterplot(
+    x='sepal length (cm)',
+    y='petal length (cm)',
+    hue='species',
+    data=df
+)
+plt.show()
+
+# Multivariate
+sns.pairplot(df, hue='species')
+plt.show()
+
+
+#2
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Sample Data
+x = np.array([1,2,3,4,5,6]).reshape(-1,1)
+y = np.array([2,4,5,4,5,7])
+
+model = LinearRegression()
+model.fit(x, y)
+
+y_pred = model.predict(x)
+
+print("Slope:", model.coef_[0])
+print("Intercept:", model.intercept_)
+print("R2 Score:", model.score(x, y))
+
+plt.scatter(x, y, color='blue')
+plt.plot(x, y_pred, color='red')
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.show()
+
+
+
+#3
+
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+iris = load_iris()
+X = iris.data[:, :2]
+y = iris.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+#4
+
+import numpy as np
+
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([0,0,0,1])
+
+weights = np.zeros(2)
+bias = 0
+lr = 0.1
+
+for epoch in range(100):
+    for i in range(len(X)):
+        summation = np.dot(X[i], weights) + bias
+        prediction = 1 if summation >= 0 else 0
+
+        error = y[i] - prediction
+
+        weights += lr * error * X[i]
+        bias += lr * error
+
+print("Weights:", weights)
+print("Bias:", bias)
+
+for x in X:
+    result = np.dot(x, weights) + bias
+    print(x, "->", 1 if result >= 0 else 0)
+
+
+#5
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import classification_report, confusion_matrix
+
+iris = load_iris()
+
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=1
+)
+
+mlp = MLPClassifier(hidden_layer_sizes=(5,5),
+                    max_iter=1000,
+                    random_state=1)
+
+mlp.fit(X_train, y_train)
+
+pred = mlp.predict(X_test)
+
+print(confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred))
+
+
+#6
+
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+digits = datasets.load_digits()
+
+X = digits.data
+y = digits.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+model = SVC(kernel='linear')
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+#7
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=0
+)
+
+model = DecisionTreeClassifier()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+
+#8
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import AdaBoostClassifier
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=0
+)
+
+model = AdaBoostClassifier(n_estimators=50, random_state=0)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+
+#9
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.cluster import KMeans
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# KNN
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+knn = KNeighborsClassifier(n_neighbors=3)
+knn.fit(X_train, y_train)
+
+y_pred = knn.predict(X_test)
+
+print("KNN Accuracy:", accuracy_score(y_test, y_pred))
+
+# K-Means
+kmeans = KMeans(n_clusters=3, random_state=0)
+kmeans.fit(X)
+
+print("Cluster Centers:\n", kmeans.cluster_centers_)
+
+
+
+#10
+
+from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+import pandas as pd
+
+iris = load_iris()
+
+X = iris.data
+
+pca = PCA(n_components=2)
+
+X_pca = pca.fit_transform(X)
+
+df = pd.DataFrame(X_pca, columns=['PC1', 'PC2'])
+
+print(df.head())
+print("Explained Variance Ratio:", pca.explained_variance_ratio_)
